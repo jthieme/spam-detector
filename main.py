@@ -1,11 +1,13 @@
 import kagglehub
 import pandas as pd
+import json
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
 from sklearn.metrics import classification_report
 
+#update the detect_spam function so that it can retrieve the contents of the json file and update the model with the new data, and then use the updated model to make a prediction on the email text input by the user, and return the prediction result along with a confidence score.
 
 def detect_spam(email_text):
     # Download latest version
@@ -25,6 +27,15 @@ def detect_spam(email_text):
 
     # Combine datasets
     df = pd.concat([df1, df2, df3], ignore_index=True)
+
+    # Load additional data from JSON file if it exists
+    try:
+        with open('feedback.json', 'r') as f:
+            new_data = json.load(f)
+        new_df = pd.DataFrame(new_data)
+        df = pd.concat([df, new_df], ignore_index=True)
+    except FileNotFoundError:
+        pass
 
     # Remove rows with missing messages
     df = df.dropna(subset=["message"])

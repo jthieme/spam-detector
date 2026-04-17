@@ -1,4 +1,5 @@
 import sys
+import json
 from PySide6 import QtCore, QtWidgets
 from main import detect_spam
 
@@ -28,8 +29,20 @@ class Widget(QtWidgets.QWidget):
         self.result = QtWidgets.QLabel("Result will be shown here", self)
         self.result.setGeometry(50, 490, 500, 30)
 
+        # create a label with a checkbox to ask the user if the prediction is correct or not, and center it horizontally
+        self.feedback_label = QtWidgets.QLabel("Is the prediction correct?", self)
+        self.feedback_label.setGeometry(350, 490, 200, 30)
+        self.feedback_checkbox = QtWidgets.QCheckBox("Yes", self)
+        self.feedback_checkbox.setGeometry(500, 490, 100, 30)
+
+        # add a Submit Feedback button next to the checkbox, and connect it to a function that will save the feedback to a local file called feedback.json for future analysis and model improvement
+        self.submit_feedback_button = QtWidgets.QPushButton("Submit Feedback", self)
+        self.submit_feedback_button.setGeometry(350, 530, 150, 30)
+        self.submit_feedback_button.clicked.connect(self.save_feedback)
+
         # connect the button click to the main.py function that will do the detection and show the result in the label
         self.button.clicked.connect(self.get_spam_prediction)
+
 
     @QtCore.Slot()
     def get_spam_prediction(self):
@@ -60,6 +73,36 @@ class Widget(QtWidgets.QWidget):
                 # parse the email text to extract the body of the email, and ignore the headers, content type, content disposition, etc.
                 email_body = email_text.split('\n\n', 1)[1] if '\n\n' in email_text else email_text
                 self.text.setPlainText(email_body)
+
+    @QtCore.Slot()
+    def save_feedback(self):
+        email_text = self.text.toPlainText()
+        prediction_result = self.result.text()
+        isPredictionCorrect = self.feedback_checkbox.isChecked()
+
+        # Load existing feedback data
+        try:
+            with open("feedback.json", "r") as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            data = []
+
+        # Append new feedback entry
+        data.append({
+            "email_text": email_text,
+            "prediction_result": prediction_result,
+            "isPredictionCorrect": isPredictionCorrect
+        })
+
+        # Save back to JSON file
+        with open("feedback.json", "w") as f:
+            json.dump(data, f, indent=4)
+
+        # reset the checkbox, result label, and text area
+        self.feedback_checkbox.setChecked(False)
+        self.result.setText("Result will be shown here")
+        self.result.setStyleSheet("color: white; font-size: 12px;")
+        self.text.setPlainText("")
 
 if __name__ == "__main__":
     app = QtWidgets.QApplication(sys.argv)
