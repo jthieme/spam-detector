@@ -1,0 +1,69 @@
+import sys
+from PySide6 import QtCore, QtWidgets
+from main import detect_spam
+
+class Widget(QtWidgets.QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle("NB Spam Detector")
+
+        #create a space for email file upload and center it horizontally
+        self.upload_button = QtWidgets.QPushButton("Upload Email File", self)
+        self.upload_button.setGeometry(50, 10, 150, 30)
+
+        # connect the upload button to a function that will open a file dialog and allow the user to select an email file, and then read the contents of the file and show it in the text area
+        self.upload_button.clicked.connect(self.upload_email_file)
+        
+        # create a large text area space for email text input and center it horizontally
+        self.text = QtWidgets.QTextEdit(self)
+        self.text.setPlaceholderText("Enter email text here...")
+        self.text.setGeometry(50, 50, 500, 400)
+
+        # create a button to trigger the detection
+        self.button = QtWidgets.QPushButton("Detect Spam", self)
+        self.button.setGeometry(50, 460, 100, 30)
+
+        # create a label with the result under the text area and center it horizontally
+        self.result = QtWidgets.QLabel("Result will be shown here", self)
+        self.result.setGeometry(50, 490, 500, 30)
+
+        # connect the button click to the main.py function that will do the detection and show the result in the label
+        self.button.clicked.connect(self.get_spam_prediction)
+
+    @QtCore.Slot()
+    def get_spam_prediction(self):
+        self.result.setText("Detecting...")
+        email_text = self.text.toPlainText()
+        result = detect_spam(email_text)
+
+        if "HAM" in result:
+            self.result.setStyleSheet("color: green; font-size: 20px;")
+            # replace HAM with NOT SPAM in the result string
+            result = result.replace("HAM", "NOT SPAM")
+        elif "SPAM" in result:
+            self.result.setStyleSheet("color: red; font-size: 20px;")
+
+        self.result.setText(result)
+
+    @QtCore.Slot()
+    def upload_email_file(self):
+        file_dialog = QtWidgets.QFileDialog(self)
+
+        # open the file dialog to the Downloads folder by default
+        file_dialog.setDirectory(QtCore.QDir.homePath() + "/Downloads")
+        file_path, _ = file_dialog.getOpenFileName(self, "Open Email File", "", "Email Files (*.eml);;All Files (*)")
+        if file_path:
+            with open(file_path, 'r') as file:
+                email_text = file.read()
+                
+                # parse the email text to extract the body of the email, and ignore the headers, content type, content disposition, etc.
+                email_body = email_text.split('\n\n', 1)[1] if '\n\n' in email_text else email_text
+                self.text.setPlainText(email_body)
+
+if __name__ == "__main__":
+    app = QtWidgets.QApplication(sys.argv)
+    widget = Widget()
+    widget.resize(600, 600)
+    widget.show()
+    sys.exit(app.exec())
