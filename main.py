@@ -7,6 +7,7 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
 
 def detect_spam(email_text):
+    """Detect whether the given email text is spam or not, and return the result along with a confidence score"""
     # Download latest version
     path1 = kagglehub.dataset_download("uciml/sms-spam-collection-dataset")
     path2 = kagglehub.dataset_download("zeeshanyounas001/email-spam-detection")

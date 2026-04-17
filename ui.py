@@ -5,6 +5,7 @@ from main import detect_spam
 
 class Widget(QtWidgets.QWidget):
     def __init__(self):
+        """Initialize the UI components and set up the layout and connections"""
         super().__init__()
 
         self.setWindowTitle("NB Spam Detector")
@@ -46,6 +47,8 @@ class Widget(QtWidgets.QWidget):
 
     @QtCore.Slot()
     def get_spam_prediction(self):
+        """Get the email text from the text area, call the detect_spam function from main.py, 
+        and show the result in the label with appropriate styling based on whether it's ham or spam"""
         self.result.setText("Detecting...")
         email_text = self.text.toPlainText()
         result = detect_spam(email_text)
@@ -61,6 +64,7 @@ class Widget(QtWidgets.QWidget):
 
     @QtCore.Slot()
     def upload_email_file(self):
+        """Open a file dialog to allow the user to select an email file, and then read the contents of the file and show it in the text area"""
         file_dialog = QtWidgets.QFileDialog(self)
 
         # open the file dialog to the Downloads folder by default
@@ -76,6 +80,7 @@ class Widget(QtWidgets.QWidget):
 
     @QtCore.Slot()
     def save_feedback(self):
+        """Save the feedback to a local JSON file for future analysis and model improvement"""
         email_text = self.text.toPlainText()
         prediction_result = self.result.text()
         isPredictionCorrect = self.feedback_checkbox.isChecked()
@@ -102,7 +107,7 @@ class Widget(QtWidgets.QWidget):
 
     @QtCore.Slot()
     def reset_values(self):
-        # reset the checkbox, result label, and text area
+        """Reset the checkbox, result label, and text area"""
         self.feedback_checkbox.setChecked(False)
         self.result.setText("Result will be shown here")
         self.result.setStyleSheet("color: white; font-size: 12px;")
