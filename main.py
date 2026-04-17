@@ -5,9 +5,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
-from sklearn.metrics import classification_report
-
-#update the detect_spam function so that it can retrieve the contents of the json file and update the model with the new data, and then use the updated model to make a prediction on the email text input by the user, and return the prediction result along with a confidence score.
 
 def detect_spam(email_text):
     # Download latest version
