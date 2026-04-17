@@ -31,13 +31,13 @@ class Widget(QtWidgets.QWidget):
 
         # create a label with a checkbox to ask the user if the prediction is correct or not, and center it horizontally
         self.feedback_label = QtWidgets.QLabel("Is the prediction correct?", self)
-        self.feedback_label.setGeometry(350, 490, 200, 30)
+        self.feedback_label.setGeometry(370, 450, 200, 30)
         self.feedback_checkbox = QtWidgets.QCheckBox("Yes", self)
-        self.feedback_checkbox.setGeometry(500, 490, 100, 30)
+        self.feedback_checkbox.setGeometry(520, 450, 100, 30)
 
         # add a Submit Feedback button next to the checkbox, and connect it to a function that will save the feedback to a local file called feedback.json for future analysis and model improvement
         self.submit_feedback_button = QtWidgets.QPushButton("Submit Feedback", self)
-        self.submit_feedback_button.setGeometry(350, 530, 150, 30)
+        self.submit_feedback_button.setGeometry(370, 480, 150, 30)
         self.submit_feedback_button.clicked.connect(self.save_feedback)
 
         # connect the button click to the main.py function that will do the detection and show the result in the label
@@ -98,6 +98,10 @@ class Widget(QtWidgets.QWidget):
         with open("feedback.json", "w") as f:
             json.dump(data, f, indent=4)
 
+        self.reset_values()
+
+    @QtCore.Slot()
+    def reset_values(self):
         # reset the checkbox, result label, and text area
         self.feedback_checkbox.setChecked(False)
         self.result.setText("Result will be shown here")
